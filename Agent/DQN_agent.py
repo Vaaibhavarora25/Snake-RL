@@ -4,7 +4,7 @@
 import numpy as np
 import tensorflow as tf
 from tensorflow import keras
-from agent.replay_buffer import ReplayBuffer
+from Agent.Replay_buffer import ReplayBuffer
 
 
 class DQNAgent:
@@ -35,7 +35,6 @@ class DQNAgent:
         self.target_network = self._build_network(learning_rate)
         self.target_network.set_weights(self.policy_network.get_weights())
 
-   
     def _build_network(self, lr):
         model = keras.Sequential([
             keras.layers.Dense(128, activation="relu", input_shape=(self.obs_size,)),
@@ -45,20 +44,20 @@ class DQNAgent:
         model.compile(optimizer=keras.optimizers.Adam(learning_rate=lr), loss="mse")
         return model
 
-   
     def choose_action(self, state: np.ndarray) -> int:
         if np.random.random() < self.epsilon:
             return np.random.randint(self.action_size)
         q = self.policy_network.predict(state.reshape(1, -1), verbose=0)
         return int(np.argmax(q[0]))
 
-   
     def remember(self, state, action, reward, next_state, done):
         self.replay_buffer.add(state, action, reward, next_state, done)
 
-   
     def learn(self):
-       
+        
+        if len(self.replay_buffer) < self.batch_size:
+            return
+
         states, actions, rewards, next_states, dones = \
             self.replay_buffer.sample(self.batch_size)
 
@@ -72,7 +71,6 @@ class DQNAgent:
 
         self.policy_network.fit(states, current_q, epochs=1, verbose=0)
 
-   
     def decay_epsilon(self):
         """Call once per episode."""
         self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_decay)
@@ -80,7 +78,6 @@ class DQNAgent:
     def update_target_network(self):
         self.target_network.set_weights(self.policy_network.get_weights())
 
-   
     def save(self, path: str):
         self.policy_network.save_weights(path)
         print(f"  Model saved -> {path}")
