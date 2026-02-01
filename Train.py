@@ -33,7 +33,7 @@ def main():
         env.epsilon = agent.epsilon
         done = False
 
-        while True:                         
+        while not done:
             _, quit_flag = env.handle_events()
             if quit_flag:
                 print("\n  Saving and quitting...")
@@ -52,8 +52,6 @@ def main():
             agent.learn()
             env.render()
             obs = next_obs
-            
-
 
         scores.append(env.score)
         agent.decay_epsilon()
