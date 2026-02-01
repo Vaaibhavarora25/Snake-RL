@@ -1,0 +1,36 @@
+# Constants
+
+
+# GRID
+GRID_WIDTH  = 20
+GRID_HEIGHT = 20
+CELL_SIZE   = 24
+
+# WINDOW
+WINDOW_WIDTH  = GRID_WIDTH  * CELL_SIZE
+WINDOW_HEIGHT = GRID_HEIGHT * CELL_SIZE
+
+# COLOURS 
+BLACK     = (0, 0, 0)
+WHITE     = (255, 255, 255)
+GREEN     = (0, 200, 0)
+LIME      = (100, 255, 100)
+RED       = (220, 50, 50)
+GRAY      = (40, 40, 40)
+DARK_GRAY = (30, 30, 30)
+
+# TIMING
+FPS_DEFAULT = 10
+FPS_MIN     = 5
+FPS_MAX     = 30
+
+# DIRECTIONS
+UP    = (0, -1)
+DOWN  = (0,  1)
+LEFT  = (-1, 0)
+RIGHT = (1,  0)
+
+# REWARDS
+REWARD_FOOD  =  10.0
+REWARD_DEATH = -10.0
+REWARD_STEP  = -0.01
