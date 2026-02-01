@@ -1,9 +1,8 @@
 # Snake_game
 
-
 import random
 import pygame
-from Game.constants import (
+from game.constants import (
     GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WINDOW_WIDTH, WINDOW_HEIGHT,
     BLACK, WHITE, GREEN, LIME, RED, GRAY, DARK_GRAY,
     FPS_DEFAULT, FPS_MIN, FPS_MAX,
@@ -33,7 +32,7 @@ class SnakeGame:
         if self.render_mode:
             self._init_pygame()
 
-
+   
     def _init_pygame(self):
         pygame.init()
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -41,7 +40,7 @@ class SnakeGame:
         self.clock = pygame.time.Clock()
         self.font  = pygame.font.SysFont("monospace", 16)
 
-    
+   
     def reset(self):
         cx, cy = GRID_WIDTH // 2, GRID_HEIGHT // 2
         self.snake     = [(cx, cy), (cx - 1, cy), (cx - 2, cy)]
@@ -52,7 +51,7 @@ class SnakeGame:
         return self._get_state()
 
     def _place_food(self):
-       
+        
         self.food = (
             random.randrange(GRID_WIDTH),
             random.randrange(GRID_HEIGHT),
@@ -62,24 +61,27 @@ class SnakeGame:
         if self.done:
             return 0.0, True, self.score
 
-       
+        
+        opposites = {UP: DOWN, DOWN: UP, LEFT: RIGHT, RIGHT: LEFT}
+        if direction == opposites[self.direction]:
+            direction = self.direction   
         self.direction = direction
 
         hx, hy = self.snake[0]
         dx, dy = self.direction
         new_head = (hx + dx, hy + dy)
 
-
+       
         if not (0 <= new_head[0] < GRID_WIDTH and 0 <= new_head[1] < GRID_HEIGHT):
             self.done = True
             return REWARD_DEATH, True, self.score
 
-    
+        
         if new_head in self.snake:
             self.done = True
             return REWARD_DEATH, True, self.score
 
-    
+        
         self.snake.insert(0, new_head)
 
         if new_head == self.food:
@@ -100,7 +102,7 @@ class SnakeGame:
             "score":     self.score,
         }
 
-    
+   
     def render(self):
         if not self.render_mode or self.screen is None:
             return
