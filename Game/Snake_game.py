@@ -1,5 +1,6 @@
 # Snake_game
 
+
 import random
 import pygame
 from game.constants import (
@@ -51,11 +52,19 @@ class SnakeGame:
         return self._get_state()
 
     def _place_food(self):
-        
-        self.food = (
-            random.randrange(GRID_WIDTH),
-            random.randrange(GRID_HEIGHT),
-        )
+       
+        occupied = set(self.snake)
+        empty = [
+            (x, y)
+            for x in range(GRID_WIDTH)
+            for y in range(GRID_HEIGHT)
+            if (x, y) not in occupied
+        ]
+        if empty:
+            self.food = random.choice(empty)
+        else:
+           
+            self.food = (-1, -1)
 
     def step(self, direction):
         if self.done:
@@ -71,17 +80,17 @@ class SnakeGame:
         dx, dy = self.direction
         new_head = (hx + dx, hy + dy)
 
-       
+        
         if not (0 <= new_head[0] < GRID_WIDTH and 0 <= new_head[1] < GRID_HEIGHT):
             self.done = True
             return REWARD_DEATH, True, self.score
 
-        
+       
         if new_head in self.snake:
             self.done = True
             return REWARD_DEATH, True, self.score
 
-        
+    
         self.snake.insert(0, new_head)
 
         if new_head == self.food:
