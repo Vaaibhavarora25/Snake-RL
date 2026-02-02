@@ -1,6 +1,6 @@
 # Train
 
-
+import os, time
 from game.environment import SnakeEnvironment
 from agent.dqn_agent   import DQNAgent
 
