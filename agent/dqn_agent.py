@@ -4,7 +4,7 @@
 import numpy as np
 import tensorflow as tf
 from tensorflow import keras
-from Agent.Replay_buffer import ReplayBuffer
+from agent.replay_buffer import ReplayBuffer
 
 
 class DQNAgent:

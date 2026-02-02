@@ -1,9 +1,6 @@
 # Play
 
 
-import sys, time
-sys.path.insert(0, ".")
-
 from game.environment import SnakeEnvironment
 from agent.dqn_agent   import DQNAgent
 

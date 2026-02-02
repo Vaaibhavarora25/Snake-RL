@@ -2,8 +2,8 @@
 
 
 import numpy as np
-from Game.Constants import UP, DOWN, LEFT, RIGHT, GRID_WIDTH, GRID_HEIGHT
-from Game.Snake_game import SnakeGame
+from game.constants import UP, DOWN, LEFT, RIGHT, GRID_WIDTH, GRID_HEIGHT
+from game.snake_game import SnakeGame
 
 _TURN_LEFT  = {UP: LEFT,  LEFT: DOWN,  DOWN: RIGHT, RIGHT: UP}
 _TURN_RIGHT = {UP: RIGHT, RIGHT: DOWN, DOWN: LEFT,  LEFT: UP}

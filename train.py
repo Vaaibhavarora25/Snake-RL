@@ -1,11 +1,8 @@
 # Train
 
 
-import sys, os, time
-sys.path.insert(0, ".")
-
-from Game.Environment import SnakeEnvironment
-from Agent.DQN_agent   import DQNAgent
+from game.environment import SnakeEnvironment
+from agent.dqn_agent   import DQNAgent
 
 NUM_EPISODES = 5000
 SAVE_EVERY   = 100
