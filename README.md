@@ -1,98 +1,77 @@
 # Snake-RL
 
-Snake game AI using reinforcement learning (DQN)
-A Snake game where the AI learns to play using Deep Q-Network (DQN) reinforcement learning. Built from scratch — no OpenAI Gym, no pre-built environments.
+Snake game AI trained using Deep Q-Network (DQN) reinforcement learning from scratch in Python and TensorFlow, without OpenAI Gym or pre-built RL wrappers.
 
-## How it works
+## How It Works
 
-The snake starts knowing nothing. It plays thousands of games, dying over and over, and gradually learns which moves lead to food and which lead to walls. The brain is a small neural network that improves with every episode.
+The agent starts with no prior knowledge and explores the grid via epsilon-greedy action selection, storing transitions in a fixed-capacity replay buffer and updating Q-values against a periodically synced target network.
 
+## Project Structure
 
-## Project structure
-
-Snake-Rl/
+```text
+Snake-RL/
 ├── game/
-│   ├── constants.py        # Grid size, colours, rewards, speed limits
-│   ├── snake_game.py       # game engine + pygame rendering
-│   └── environment.py      # RL wrapper — observations and actions
+│   ├── constants.py        # Grid size, colors, rewards, speed limits
+│   ├── snake_game.py       # Game engine and pygame rendering
+│   └── environment.py      # RL environment wrapper (8D observation, 3 actions)
 ├── agent/
-│   ├── replay_buffer.py    # Experience replay memory
-│   └── dqn_agent.py        # Neural network + learning logic
-├── train.py                # Training script
-├── play.py                 # play with a trained model
+│   ├── replay_buffer.py    # Fixed-capacity experience replay buffer
+│   └── dqn_agent.py        # Policy and target networks + epsilon checkpointing
+├── tests/
+│   └── test_core.py        # Unit tests for environment and replay buffer
+├── train.py                # Training and checkpoint resume entrypoint
+├── play.py                 # Run inference with saved weights
 └── requirements.txt
+```
 
 ## Setup
+
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Vaaibhavarora25/Snake-RL.git
 cd Snake-RL
 
 python -m venv venv
-source venv/bin/activate         
-
+source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Training
+## Training and Checkpoint Resume
+
 ```bash
 python train.py
 ```
 
-A live Pygame window opens while the snake learns. The terminal prints stats every 10 episodes. Model weights save to `model/` every 100 episodes.
+A Pygame window renders live episodes and logs scores and epsilon every 10 episodes. Weights and current epsilon (`model/snake_dqn.weights.h5` and `.eps`) save periodically every 100 episodes; re-running `python train.py` automatically loads the saved checkpoint and target network weights to resume training.
 
-**What to expect:**
+Expected progression:
+- Episodes 0 to 100: mostly random exploration.
+- Episodes 100 to 500: consistent wall avoidance and scores between 1 and 5.
+- Episodes 500+: active food seeking and self-collision avoidance.
 
-- First ~100 episodes: mostly random, dies fast. Normal.
-- 100–500: scores of 1–5 start appearing. It is learning to avoid walls.
-- 500+: scores climb. It starts chasing food and dodging its own body.
-- Full training takes roughly 10–30 minutes on a CPU.
+## Playing a Trained Model
 
-## Playing a trained model
 ```bash
 python play.py
 ```
 
-Loads the saved model and watches it play. No learning happens.
+Controls:
+- `P`: Pause / Resume
+- `+` or `=`: Increase speed
+- `-`: Decrease speed
+- `Q`: Quit
 
-## Controls
+## Observation and Action Space
 
-| Key     | Action          |
-|---------|-----------------|
-| P       | Pause / Resume  |
-| + or =  | Speed up        |
-| -       | Slow down       |
-| Q       | Quit            |
+Observation vector (8 floats, relative to current heading):
+- `[0, 1]`: Normalized `(food_x - head_x, food_y - head_y)` in `[-1, 1]`
+- `[2, 3, 4]`: Wall collision binary flags (ahead, left, right)
+- `[5, 6, 7]`: Body collision binary flags (ahead, left, right)
 
-## Observation space
+Actions: `0` (turn left), `1` (go straight), `2` (turn right).
 
-The agent sees 8 numbers:
+## Testing
 
-| Index   | Meaning |
-|---------|---------|
-| 0, 1    | Food position relative to head (x, y), normalised to [-1, 1]  |
-| 2, 3, 4 | Wall directly ahead / to the left / to the right (0 or 1)     |
-| 5, 6, 7 | Own body directly ahead / to the left / to the right (0 or 1) |
-
-All directional signals are relative to the snake's current heading, which matches the relative action space.
-
-## Action space
-
-| Action | Meaning |
-|--------|---------|
-| 0      | Turn left (relative to current heading)  |
-| 1      | Go straight                              |
-| 2      | Turn right (relative to current heading) |
-
-## Tuning
-
-- game settings live in `game/constants.py` (grid size, rewards, speed).
-- agent hyperparameters are the constructor arguments in `agent/dqn_agent.py` (learning rate, gamma, epsilon decay, network layer sizes, replay buffer capacity).
-- Training length is `NUM_EPISODES` in `train.py`.
-
-## Dependencies
-
-| Package    | Used for                     |
-|------------|------------------------------|
-| pygame     | Rendering and keyboard input |
-| numpy      | Array operations             |
-| tensorflow | Neural network (DQN)         |
+```bash
+pip install pytest
+SDL_VIDEODRIVER=dummy pytest tests/test_core.py
+```
