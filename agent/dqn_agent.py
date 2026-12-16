@@ -1,6 +1,7 @@
 # DQN_agent
 
 
+import os
 import numpy as np
 import tensorflow as tf
 from tensorflow import keras
@@ -41,7 +42,10 @@ class DQNAgent:
             keras.layers.Dense(64,  activation="relu"),
             keras.layers.Dense(self.action_size, activation="linear"),
         ])
-        model.compile(optimizer=keras.optimizers.Adam(learning_rate=lr), loss="mse")
+        model.compile(
+            optimizer=keras.optimizers.Adam(learning_rate=lr),
+            loss="mse"
+        )
         return model
 
     def choose_action(self, state: np.ndarray) -> int:
@@ -54,7 +58,6 @@ class DQNAgent:
         self.replay_buffer.add(state, action, reward, next_state, done)
 
     def learn(self):
-        
         if len(self.replay_buffer) < self.batch_size:
             return
 
@@ -72,7 +75,6 @@ class DQNAgent:
         self.policy_network.fit(states, current_q, epochs=1, verbose=0)
 
     def decay_epsilon(self):
-        """Call once per episode."""
         self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_decay)
 
     def update_target_network(self):
@@ -80,8 +82,17 @@ class DQNAgent:
 
     def save(self, path: str):
         self.policy_network.save_weights(path)
+        with open(path + ".eps", "w") as f:
+            f.write(str(self.epsilon))
         print(f"  Model saved -> {path}")
 
     def load(self, path: str):
         self.policy_network.load_weights(path)
-        print(f"  Model loaded <- {path}")
+        self.target_network.load_weights(path)
+
+        eps_path = path + ".eps"
+        if os.path.exists(eps_path):
+            with open(eps_path) as f:
+                self.epsilon = float(f.read())
+
+        print(f"  Model loaded <- {path} | epsilon={self.epsilon:.4f}")
